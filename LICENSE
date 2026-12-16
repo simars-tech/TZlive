@@ -1,24 +1,29 @@
 Dual Licensing for 《体制内生存手册》（TZlive）
 ====================================================
 
-1. Documentation & Handbook Content (CC BY 4.0)
----------------------------------------------
-Scope: README.md, REFERENCES.md, book/, docs/
+1. Documentation & Handbook Content (CC BY-NC-SA 4.0)
+-----------------------------------------------------
+Scope: README.md, REFERENCES.md, book/, docs/, and generated handbook content in dist/
 
 Copyright (c) 2026 北风 & TZlive Contributors
 
-This work is licensed under the Creative Commons Attribution 4.0
-International License (CC BY 4.0). To view a copy of this license,
-visit https://creativecommons.org/licenses/by/4.0/.
+This work is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+International License (CC BY-NC-SA 4.0). To view a copy of this license,
+visit https://creativecommons.org/licenses/by-nc-sa/4.0/.
 
 You are free to:
 - Share — copy and redistribute the material in any medium or format
-- Adapt — remix, transform, and build upon the material for any purpose,
-  even commercially.
+- Adapt — remix, transform, and build upon the material
 
 Under the following terms:
-- Attribution — You must give appropriate credit, provide a link to the
-  license, and indicate if changes were made.
+- Attribution — You must give appropriate credit (北风 / TZlive), provide a
+  link to the license, and indicate if changes were made.
+- NonCommercial — You may NOT use the material for commercial purposes
+  (including paid courses, paid communities/newsletters, paid PDF bundles,
+  commercial training, or print resale without explicit written authorization
+  from the author).
+- ShareAlike — If you remix, transform, or build upon the material, you must
+  distribute your contributions under the same CC BY-NC-SA 4.0 license.
 
 2. Code, Scripts & Tooling (MIT License)
 ----------------------------------------
