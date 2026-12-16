@@ -138,7 +138,7 @@
 
 ## 开源许可
 
-- **文档与手册正文**（`README.md`、`REFERENCES.md`、`book/`、`docs/` 及离线检索页正文内容）：采用 **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International（[CC BY-NC-SA 4.0](LICENSE)）** 发布——允许免费转载与改编，**严禁任何商业用途**（包括但不限于打包售卖、付费课程、收费社群/专栏、商用培训或未经书面授权的商业出版），使用时须保留作者署名（北风 / TZlive）、许可链接并注明改动，衍生版本须以相同协议非商用共享。
+- **文档与手册正文**（`README.md`、`REFERENCES.md`、`book/`、`docs/` 及离线检索页正文内容）：采用 **Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International（[CC BY-NC-ND 4.0](LICENSE)）** 发布——允许免费原样转载分享，**严禁任何商业用途**（包括但不限于打包售卖、付费课程、收费社群/专栏、商用培训或未经书面授权的商业出版），且**未经作者书面授权禁止公开发布修改/演绎版本**；转载须保留作者署名（北风 / TZlive）与原仓库及许可链接。欢迎通过本仓库 Issues 留言或提交 PR 参与共建（经作者审核后合入正式版本）。
 - **配套代码与工具脚本**（`scripts/`、`skills/` 下的脚本与前端模板）：采用 **MIT License（见 [LICENSE](LICENSE)）** 开源。
 
 ---
