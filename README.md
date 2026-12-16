@@ -1,6 +1,6 @@
 # 《体制内生存手册》（TZlive）
 
-`版本：v0.3（2026-12-16）` · `作者：北风` · `8 节 79 条卡片 + 10 份应急清单` · [打开单文件离线检索页](dist/tzlive-search.html) · [配套 AI Skill](skills/tzlive/SKILL.md)
+`版本：v0.3（2026-12-16）` · `作者：北风` · `8 节 79 条卡片 + 10 份应急清单` · [在线网页检索版](https://simars-tech.github.io/TZlive/) · [下载单文件离线版](dist/tzlive-search.html) · [配套 AI Skill](skills/tzlive/SKILL.md)
 
 不用全背，也不是厚黑学。这是一份按风险大小与执行难易排好序的**当代组织生存与政企避坑备选单**——遇到具体事，先翻痛点表对号入座，照着低代价动作把底线守住、把程序走全。
 
@@ -119,6 +119,7 @@
 - **配套 AI Skill**：[skills/tzlive/SKILL.md](skills/tzlive/SKILL.md) + [search_tzlive.py](skills/tzlive/scripts/search_tzlive.py)
   - 兼容 Antigravity、Claude Code、Codex、Cursor、Hermes 等支持 Agent Skills 的客户端。
   - 脚本仅使用 Python 3 标准库，支持连续中文检索、按章节/依据等级/读者筛选以及同步检索 `docs/` 应急清单。
+- **在线检索页（GitHub Pages）**：[https://simars-tech.github.io/TZlive/](https://simars-tech.github.io/TZlive/)（免下载，浏览器直接打开实时检索全书与应急清单）
 - **单文件离线检索页**：[dist/tzlive-search.html](dist/tzlive-search.html)
   - 零外部依赖，双击即可在任意浏览器离线打开，支持关键字实时搜索、筛选，以及从应急清单内一键跳转高亮对应正文条目。
   - 更新正文后可执行以下命令重新生成：
