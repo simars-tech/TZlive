@@ -117,12 +117,55 @@ def render_checklist_html(md_text: str) -> str:
         tokens.append(html.escape(s[pos:]))
         res = "".join(tokens)
         res = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", res)
+        res = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", res)
         return res
 
+    def split_row(line: str) -> list[str]:
+        s = line.strip()
+        if s.startswith("|"):
+            s = s[1:]
+        if s.endswith("|"):
+            s = s[:-1]
+        return [c.strip() for c in s.split("|")]
+
+    sep_re = re.compile(r"^\|?[\s:|-]+\|[\s:|-]*\|?$")
     ol_re = re.compile(r"^(\d+)\.\s+(.*)$")
-    for raw in lines:
-        stripped = raw.strip()
+    i = 0
+    while i < len(lines):
+        stripped = lines[i].strip()
         if not stripped or stripped.startswith("[←"):
+            i += 1
+            continue
+        if stripped == "---":
+            close_all()
+            out.append("<hr>")
+            i += 1
+            continue
+        if (
+            "|" in stripped
+            and i + 1 < len(lines)
+            and "|" in lines[i + 1]
+            and sep_re.match(lines[i + 1].strip())
+        ):
+            close_all()
+            headers = split_row(stripped)
+            i += 2
+            rows: list[list[str]] = []
+            while i < len(lines):
+                row_s = lines[i].strip()
+                if not row_s or "|" not in row_s or row_s.startswith("#"):
+                    break
+                rows.append(split_row(row_s))
+                i += 1
+            th_html = "".join(f"<th>{fmt_inline(h)}</th>" for h in headers)
+            tr_html = "\n".join(
+                "<tr>" + "".join(f"<td>{fmt_inline(c)}</td>" for c in r) + "</tr>"
+                for r in rows
+            )
+            out.append(
+                f'<div class="table-wrap"><table><thead><tr>{th_html}</tr></thead>'
+                f"<tbody>\n{tr_html}\n</tbody></table></div>"
+            )
             continue
         if stripped.startswith("# "):
             close_all()
@@ -165,6 +208,7 @@ def render_checklist_html(md_text: str) -> str:
         else:
             close_all()
             out.append(f"<p>{fmt_inline(stripped)}</p>")
+        i += 1
 
     close_all()
     return "\n".join(out)
@@ -175,7 +219,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>《体制内生存手册》（TZlive v0.2）离线检索</title>
+<title>《体制内生存手册》（TZlive v0.4）在线/离线检索</title>
 <style>
   :root {
     --bg: #f6f7f9;
@@ -335,6 +379,27 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     font-size: 13.5px;
     color: #334155;
   }
+  .checklist-card hr { border: 0; border-top: 1px solid var(--border); margin: 16px 0; }
+  .table-wrap { overflow-x: auto; margin: 10px 0 16px; }
+  .checklist-card table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  .checklist-card th, .checklist-card td {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .checklist-card th {
+    background: #f8fafc;
+    font-weight: 600;
+    color: #0f172a;
+    white-space: nowrap;
+  }
+  .checklist-card tbody tr:nth-child(even) { background: #fbfdff; }
+  .checklist-card td:first-child { font-weight: 600; color: #0f172a; min-width: 130px; }
   .ref-link {
     display: inline-block;
     background: #eff6ff;
@@ -359,11 +424,11 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <body>
 <header>
   <div class="wrap">
-    <h1>《体制内生存手册》（TZlive v0.2）离线检索页</h1>
-    <p>适用人群：体制内新人 / 大型企业员工 / 与体制打交道的企业和从业者 · 离线运行，支持应急清单页内直达条目</p>
+    <h1>《体制内生存手册》（TZlive v0.4）在线/离线检索页</h1>
+    <p>适用人群：体制内新人 / 大型企业员工 / 与体制打交道的企业和从业者 · 支持正文、应急清单与黑话速查表实时检索</p>
     <div class="tabs">
       <button class="tab-btn active" id="tab-cards" onclick="switchTab('cards')">手册条目（__CARD_COUNT__ 条）</button>
-      <button class="tab-btn" id="tab-docs" onclick="switchTab('docs')">时间线应急清单（__DOC_COUNT__ 份）</button>
+      <button class="tab-btn" id="tab-docs" onclick="switchTab('docs')">应急清单与黑话速查（__DOC_COUNT__ 份）</button>
     </div>
   </div>
 </header>
@@ -398,7 +463,13 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     <div class="cards" id="card-list"></div>
   </section>
 
-  <section id="view-docs" class="hidden" style="margin-top:18px; padding-bottom:48px;">
+  <section id="view-docs" class="hidden" style="padding-bottom:48px;">
+    <div class="controls">
+      <input id="q-doc" class="search-input" type="search" placeholder="在应急清单与黑话速查表中搜索（如：圈阅、含权量、传签、拟办、容缺受理、突发采访）...">
+      <div class="filters">
+        <span class="stats" id="doc-stats"></span>
+      </div>
+    </div>
     <div class="cards" id="doc-list"></div>
   </section>
 </main>
@@ -481,13 +552,55 @@ function renderCards(openId) {
 }
 
 function renderDocs() {
+  const q = document.getElementById('q-doc').value.trim().toLowerCase();
+  const tokens = q ? q.split(/\\s+/) : [];
   const container = document.getElementById('doc-list');
-  container.innerHTML = DATA.checklists.map(d => `
-    <article class="checklist-card" id="${escapeHtml(d.id)}">
-      <div style="font-size:12px;color:#64748b;margin-bottom:6px;">${escapeHtml(d.file)}</div>
-      ${d.html}
-    </article>
-  `).join('');
+
+  const tmp = document.createElement('div');
+  let matchedDocs = 0;
+  const htmlParts = [];
+
+  DATA.checklists.forEach(d => {
+    tmp.innerHTML = d.html;
+    const docText = (d.title + '\n' + d.file + '\n' + (tmp.textContent || '')).toLowerCase();
+    if (tokens.length && !tokens.every(t => docText.includes(t))) {
+      return;
+    }
+    if (tokens.length) {
+      const wraps = tmp.querySelectorAll('.table-wrap');
+      wraps.forEach(wrap => {
+        const rows = Array.from(wrap.querySelectorAll('tbody tr'));
+        let visibleRows = 0;
+        rows.forEach(tr => {
+          const rowText = (tr.textContent || '').toLowerCase();
+          if (tokens.every(t => rowText.includes(t))) {
+            visibleRows += 1;
+          } else {
+            tr.remove();
+          }
+        });
+        if (visibleRows === 0) {
+          const prev = wrap.previousElementSibling;
+          if (prev && prev.tagName === 'H3') prev.remove();
+          wrap.remove();
+        }
+      });
+    }
+    matchedDocs += 1;
+    htmlParts.push(`
+      <article class="checklist-card" id="${escapeHtml(d.id)}">
+        <div style="font-size:12px;color:#64748b;margin-bottom:6px;">${escapeHtml(d.file)}</div>
+        ${tmp.innerHTML}
+      </article>
+    `);
+  });
+
+  document.getElementById('doc-stats').textContent = `显示 ${matchedDocs} / ${DATA.checklists.length} 份`;
+  if (!matchedDocs) {
+    container.innerHTML = '<div class="card">没有匹配的应急清单或黑话词条，请换个关键词试试。</div>';
+    return;
+  }
+  container.innerHTML = htmlParts.join('');
 }
 
 function switchTab(tab) {
@@ -515,12 +628,16 @@ function jumpToCard(ch, item) {
 }
 
 function jumpToDoc(docId) {
+  document.getElementById('q-doc').value = '';
+  renderDocs();
   switchTab('docs');
   const el = document.getElementById(docId);
   if (el) {
     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 }
+
+document.getElementById('q-doc').addEventListener('input', () => renderDocs());
 
 ['q', 'f-ch', 'f-lvl', 'f-aud', 'f-risk'].forEach(id => {
   document.getElementById(id).addEventListener('input', () => renderCards());
